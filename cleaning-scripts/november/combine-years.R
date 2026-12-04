@@ -83,7 +83,7 @@ by.state.legis <- clean.results |>
   summarise(total_votes = sum(votes))
 ###############################################################################
 # Add minor civil division FIPS code
-mcd.codes <- sf::st_read("processed-data/mcd-boundaries-2000_2009-2024.geojson") |>
+mcd.codes <- sf::st_read("processed-data/mcd-boundaries-2000_2009-2025.geojson") |>
   sf::st_drop_geometry() |>
   tibble() |>
   group_by(mcd_fips, county, municipality, ctv) |>
@@ -97,7 +97,11 @@ mcd.codes |>
 
 # add MCD FIPS to election results
 clean.results.with.fips <- clean.results |>
-  left_join(mcd.codes)
+  left_join(mcd.codes) |>
+  # add recently incorporated French Island Village, which was previously the Town of Campbell
+  #   this is subject to ongoing litigation, so it may not stand
+  mutate(mcd_fips = if_else(county == "LA CROSSE" & municipality == "FRENCH ISLAND",
+                            "5506312300", mcd_fips))
 
 clean.results.with.fips |> filter(is.na(mcd_fips)) |>
   distinct(county, municipality, ctv, reporting_unit, year)
