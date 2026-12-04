@@ -383,6 +383,8 @@ all.2018 <- bind_rows(
   ungroup() |>
   mutate(wsa_dist = as.numeric(str_sub(wsa_dist, -2, -1)),
          wss_dist = as.numeric(str_sub(wss_dist, -2, -1)),
-         con_dist = as.numeric(str_sub(con_dist, -2, -1)))
+         con_dist = as.numeric(str_sub(con_dist, -2, -1))) |>
+  # T Somers Ward 2 is incorrectly assigned to State Senate district 21, instead of 22 the correct district
+  mutate(wss_dist = if_else(reporting_unit == "Ward 2" & municipality == "SOMERS" & ctv == "T", 22, wss_dist))
 
 write_csv(all.2018, "processed-data/november/annual/2018.csv")
