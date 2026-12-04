@@ -28,7 +28,8 @@ november <- read_csv("processed-data/november/AllElections_ReportingUnit.csv") |
   contest = paste(paste("GENERAL",
                   if_else(district == 0,
                           office,
-                          paste(office, district)), sep = "!!")))
+                          paste(office, district)), sep = "!!")),
+  office = str_replace(office, "GOVERNOR / LIEUTENANT GOVERNOR", "GOVERNOR"))
 
 all.results <- bind_rows(february, april, august, november) |>
   # final edits
